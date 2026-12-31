@@ -162,3 +162,56 @@ jobs:
           }
 
           $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+  update-release-description:
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Append attestation guide
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          $releaseJson = gh release view "$env:RELEASE_TAG" --repo "$env:GITHUB_REPOSITORY" --json body
+          if ($LASTEXITCODE -ne 0) {
+            throw "Could not read the release description."
+          }
+
+          $body = ($releaseJson | ConvertFrom-Json).body
+          $marker = '<!-- build-attestation-guide -->'
+          if ($body -and $body.Contains($marker)) {
+            Write-Host "Attestation guide already exists."
+            exit 0
+          }
+
+          $runUrl = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
+          $guide = @(
+            $marker
+            "## Verify build provenance"
+            ""
+            "Download a release ZIP and verify it using the [GitHub CLI](https://cli.github.com/):"
+            ""
+            '```sh'
+            "gh attestation verify micmute-indicator-win-x64.zip --repo $env:GITHUB_REPOSITORY"
+            "gh attestation verify micmute-indicator-win-x64-framework-dependent.zip --repo $env:GITHUB_REPOSITORY"
+            "gh attestation verify micmute-indicator-win-arm64.zip --repo $env:GITHUB_REPOSITORY"
+            "gh attestation verify micmute-indicator-win-arm64-framework-dependent.zip --repo $env:GITHUB_REPOSITORY"
+            '```'
+            ""
+            "Run the command for the ZIP you downloaded. See the [build run]($runUrl) for attestation links and build details."
+          ) -join "`n"
+
+          $notesPath = Join-Path $env:RUNNER_TEMP 'release-notes.md'
+          try {
+            $notes = if ($body) { "$body`n`n$guide" } else { $guide }
+            [IO.File]::WriteAllText($notesPath, $notes)
+
+            gh release edit "$env:RELEASE_TAG" --repo "$env:GITHUB_REPOSITORY" --notes-file "$notesPath"
+            if ($LASTEXITCODE -ne 0) {
+              throw "Could not update the release description."
+            }
+          }
+          finally {
+            Remove-Item -LiteralPath $notesPath -Force -ErrorAction SilentlyContinue
+          }
