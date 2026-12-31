@@ -2,7 +2,7 @@
 
 I often forgot to press the "Unmute" button on calls or meetings because there was no visual indicator on my laptop. This project provides an indicator for the "Muted" state, which is only shown when an application is using the microphone.
 
-[![Latest build artifacts](https://img.shields.io/badge/latest%20builds-main-blue)](https://github.com/jerapiblaze/micmute-indicator/actions/workflows/build.yml?query=branch%3Amain%20event%3Apush)
+[![Latest build artifacts](https://img.shields.io/badge/build-latest-blue)](https://github.com/jerapiblaze/micmute-indicator/actions/workflows/build.yml?query=branch%3Amaster%20event%3Apush)
 [![Latest stable release](https://img.shields.io/github/v/release/jerapiblaze/micmute-indicator?label=stable%20release)](https://github.com/jerapiblaze/micmute-indicator/releases/latest/download/micmute-indicator-win-x64.zip)
 
 ![demo2](docs/img/demo2.png)
