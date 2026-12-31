@@ -19,6 +19,10 @@ permissions:
   id-token: write
   attestations: write
 
+concurrency:
+  group: ${{ github.event_name == 'release' && format('micmute-build-release-{0}-{1}', github.run_id, github.run_attempt) || 'micmute-build-non-release' }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: windows-latest
