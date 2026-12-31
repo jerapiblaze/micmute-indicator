@@ -18,4 +18,15 @@ Currently, the build binaries are not signed, so you may have a Windows SmartScr
 
 > Hopefully one day I will get a code signing certificate and have the ability to sign the binaries.
 
+> [!NOTE]
+> Currently, the application is falsely detected as `Gen:Variant.Mikey.198054` or `trojan.mikey` by some antivirus software (I tested on Virus Total). You can safely ignore this false positive detection. The application is open-source and you can verify the source code yourself.
+>
+> It is a known issue with some antivirus software that they falsely detect unsigned binaries as malware. If you are concerned, you can build the application from source code yourself.
+>
+> Possible reasons for false positive detection:
+> - The application is not signed with a code signing certificate.
+> - Single-file compression of the application binary.
+
+---
+
 Toast notification design from [G-Helper](https://github.com/seerge/g-helper).
