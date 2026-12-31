@@ -1,43 +1,21 @@
 ﻿using System.Diagnostics;
+using System.Threading;
 
 namespace micmute_indicator.Helpers
 {
     internal class ProcessHelper
     {
+        private static Mutex? _singleInstanceMutex;
+
         public static void CheckAlreadyRunning()
         {
-            using Process currentProcess = Process.GetCurrentProcess();
-            Process[] processes = Process.GetProcessesByName(currentProcess.ProcessName);
+            _singleInstanceMutex = new Mutex(true, "Global\\micmute-indicator-singleton", out bool createdNew);
 
-            try
+            if (!createdNew)
             {
-                if (processes.Length > 1)
-                {
-                    foreach (Process process in processes)
-                    {
-                        if (process.Id != currentProcess.Id)
-                        {
-                            try
-                            {
-                                process.Kill();
-                            }
-                            catch (Exception)
-                            {
-                                Application.Exit();
-                                return;
-                            }
-                        }
-                    }
-                }
-            }
-            finally
-            {
-                foreach (Process process in processes)
-                {
-                    process.Dispose();
-                }
+                Application.Exit();
+                Environment.Exit(0);
             }
         }
-
     }
 }
