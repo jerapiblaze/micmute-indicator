@@ -39,10 +39,20 @@ jobs:
         run: dotnet build micmute-indicator.csproj --configuration Release -p:RestoreLockedMode=true
 
       - name: Publish self-contained
-        run: dotnet publish micmute-indicator.csproj --configuration Release --runtime ${{ matrix.runtime }} --self-contained true --output ./publish/self-contained -p:RestoreLockedMode=true
+        run: >-
+          dotnet publish micmute-indicator.csproj --configuration Release
+          --runtime ${{ matrix.runtime }} --self-contained true
+          --output ./publish/self-contained
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:DebugType=embedded -p:RestoreLockedMode=true
 
       - name: Publish framework-dependent
-        run: dotnet publish micmute-indicator.csproj --configuration Release --runtime ${{ matrix.runtime }} --self-contained false --output ./publish/framework-dependent -p:RestoreLockedMode=true
+        run: >-
+          dotnet publish micmute-indicator.csproj --configuration Release
+          --runtime ${{ matrix.runtime }} --self-contained false
+          --output ./publish/framework-dependent
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:DebugType=embedded -p:RestoreLockedMode=true
 
       - name: Package
         shell: pwsh
