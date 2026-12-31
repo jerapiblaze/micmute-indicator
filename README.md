@@ -12,4 +12,10 @@ Features:
 - Right-click to toggle OSD
 - Left-click to toggle `Muted` state.
 
+Currently, the build binaries are not signed, so you may have a Windows SmartScreen warning. You can ignore it and run the application anyway.
+
+> The build binaries have GitHub attested signatures, so you can verify the integrity of the binaries by checking the signature.
+
+> Hopefully one day I will get a code signing certificate and have the ability to sign the binaries.
+
 Toast notification design from [G-Helper](https://github.com/seerge/g-helper).
