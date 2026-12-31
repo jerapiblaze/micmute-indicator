@@ -63,8 +63,8 @@ namespace micmute_indicator.Helpers
 
             try
             {
-                SessionCollection sessionList = device.AudioSessionManager.Sessions;
                 device.AudioSessionManager.RefreshSessions();
+                SessionCollection sessionList = device.AudioSessionManager.Sessions;
 
                 for (int i = 0; i < sessionList.Count; i++)
                 {
@@ -130,7 +130,7 @@ namespace micmute_indicator.Helpers
                 var consoleActive = CheckActiveSession(consoleDevice);
                 var multimediaActive = CheckActiveSession(multimediaDevice);
 
-                return commActive || consoleActive && multimediaActive;
+                return commActive || consoleActive || multimediaActive;
             }
             catch (Exception)
             {
