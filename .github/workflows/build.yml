@@ -1,0 +1,67 @@
+name: Build
+
+on:
+  push:
+    branches:
+      - main
+  release:
+    types:
+      - published
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('packages.lock.json') }}
+
+      - name: Build
+        run: dotnet build micmute-indicator.csproj --configuration Release -p:RestoreLockedMode=true
+
+      - name: Publish self-contained
+        run: dotnet publish micmute-indicator.csproj --configuration Release --runtime win-x64 --self-contained true --output ./publish/self-contained -p:RestoreLockedMode=true
+
+      - name: Publish framework-dependent
+        run: dotnet publish micmute-indicator.csproj --configuration Release --runtime win-x64 --self-contained false --output ./publish/framework-dependent -p:RestoreLockedMode=true
+
+      - name: Package
+        shell: pwsh
+        run: |
+          Compress-Archive -Path ./publish/self-contained/* -DestinationPath ./micmute-indicator-win-x64.zip
+          Compress-Archive -Path ./publish/framework-dependent/* -DestinationPath ./micmute-indicator-win-x64-framework-dependent.zip
+
+      - name: Upload build artifacts
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: micmute-indicator-win-x64
+          path: |
+            ./micmute-indicator-win-x64.zip
+            ./micmute-indicator-win-x64-framework-dependent.zip
+          if-no-files-found: error
+
+      - name: Attach release assets
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: >-
+          gh release upload "$env:RELEASE_TAG"
+          ./micmute-indicator-win-x64.zip
+          ./micmute-indicator-win-x64-framework-dependent.zip
+          --repo "$env:GITHUB_REPOSITORY"
