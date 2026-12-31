@@ -16,6 +16,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   build:
@@ -67,6 +69,15 @@ jobs:
           Compress-Archive -Path ./publish/self-contained/* -DestinationPath ./micmute-indicator-${{ matrix.runtime }}.zip
           Compress-Archive -Path ./publish/framework-dependent/* -DestinationPath ./micmute-indicator-${{ matrix.runtime }}-framework-dependent.zip
 
+      - name: Attest build provenance
+        id: attest
+        if: github.event_name != 'pull_request'
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            ./micmute-indicator-${{ matrix.runtime }}.zip
+            ./micmute-indicator-${{ matrix.runtime }}-framework-dependent.zip
+
       - name: Upload self-contained artifact
         id: upload_self_contained
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
@@ -107,7 +118,12 @@ jobs:
           FRAMEWORK_DEPENDENT_URL: ${{ steps.upload_framework_dependent.outputs.artifact-url }}
           RELEASE_STATUS: ${{ steps.upload_release.outcome }}
           RELEASE_URL: ${{ github.event.release.html_url }}
+          ATTESTATION_URL: ${{ steps.attest.outputs.attestation-url }}
+          REPOSITORY: ${{ github.repository }}
         run: |
+          $selfContainedZip = "micmute-indicator-$env:RUNTIME.zip"
+          $frameworkDependentZip = "micmute-indicator-$env:RUNTIME-framework-dependent.zip"
+
           $summary = @(
             "## Build: $env:RUNTIME"
             ""
@@ -125,6 +141,20 @@ jobs:
           }
           if ($env:RELEASE_STATUS -eq 'success') {
             $summary += "- [Release assets]($env:RELEASE_URL)"
+          }
+          if ($env:ATTESTATION_URL) {
+            $summary += "- [Build provenance attestation]($env:ATTESTATION_URL)"
+            $summary += ""
+            $summary += "### How to verify this build"
+            $summary += ""
+            $summary += "Confirm these binaries were built by this repository's GitHub Actions workflow using the [GitHub CLI](https://cli.github.com/):"
+            $summary += ""
+            $summary += '```sh'
+            $summary += "gh attestation verify $selfContainedZip --repo $env:REPOSITORY"
+            $summary += "gh attestation verify $frameworkDependentZip --repo $env:REPOSITORY"
+            $summary += '```'
+            $summary += ""
+            $summary += "A successful verification confirms the artifact's digest matches the attested build, signed via Sigstore and tied to this repo, workflow, and commit."
           }
 
           $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
