@@ -35,8 +35,11 @@ jobs:
           path: ~/.nuget/packages
           key: ${{ runner.os }}-${{ matrix.runtime }}-nuget-${{ hashFiles('packages.lock.json') }}
 
+      - name: Restore dependencies
+        run: dotnet restore micmute-indicator.csproj --use-lock-file --force-evaluate -p:Configuration=Release -p:PublishSingleFile=true -p:RestoreLockedMode=false
+
       - name: Build
-        run: dotnet build micmute-indicator.csproj --configuration Release -p:RestoreLockedMode=true
+        run: dotnet build micmute-indicator.csproj --configuration Release --runtime ${{ matrix.runtime }} -p:PublishSingleFile=true -p:RestoreLockedMode=true
 
       - name: Publish self-contained
         run: >-
