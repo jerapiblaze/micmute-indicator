@@ -50,14 +50,20 @@ jobs:
           Compress-Archive -Path ./publish/self-contained/* -DestinationPath ./micmute-indicator-${{ matrix.runtime }}.zip
           Compress-Archive -Path ./publish/framework-dependent/* -DestinationPath ./micmute-indicator-${{ matrix.runtime }}-framework-dependent.zip
 
-      - name: Upload build artifacts
+      - name: Upload self-contained artifact
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
-          name: micmute-indicator-${{ matrix.runtime }}
-          path: |
-            ./micmute-indicator-${{ matrix.runtime }}.zip
-            ./micmute-indicator-${{ matrix.runtime }}-framework-dependent.zip
+          name: micmute-indicator-${{ matrix.runtime }}-self-contained
+          path: ./micmute-indicator-${{ matrix.runtime }}.zip
+          if-no-files-found: error
+
+      - name: Upload framework-dependent artifact
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: micmute-indicator-${{ matrix.runtime }}-framework-dependent
+          path: ./micmute-indicator-${{ matrix.runtime }}-framework-dependent.zip
           if-no-files-found: error
 
       - name: Attach release assets
